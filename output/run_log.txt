@@ -1,0 +1,247 @@
+================================================================================
+MULTI-HORIZON BITCOIN VOLATILITY FORECASTING USING SVR
+================================================================================
+Project root : /home/z/my-project/download/volatility_svm_project
+Data dir     : /home/z/my-project/download/volatility_svm_project/data
+Output dir   : /home/z/my-project/download/volatility_svm_project/output
+
+================================================================================
+STEP 1: Loading data...
+================================================================================
+  [OK] /home/z/my-project/download/volatility_svm_project/data/BTCUSDT_2h_ohlcv.csv
+  [OK] /home/z/my-project/download/volatility_svm_project/data/BTCUSDT_4h_ohlcv.csv
+  [OK] /home/z/my-project/download/volatility_svm_project/data/BTCUSDT_8h_ohlcv.csv
+  [OK] /home/z/my-project/download/volatility_svm_project/data/BTCUSDT_1d_ohlcv.csv
+  2h: 14968 rows, 2023-01-01 01:59:59 -> 2026-06-01 07:59:59
+  4h: 7484 rows, 2023-01-01 03:59:59 -> 2026-06-01 07:59:59
+  8h: 3742 rows, 2023-01-01 07:59:59 -> 2026-06-01 07:59:59
+  1d: 1248 rows, 2023-01-01 23:59:59 -> 2026-06-01 23:59:59
+
+================================================================================
+STEP 2: Computing log returns and realized volatility...
+================================================================================
+  2h: RV mean=0.005621, std=0.004110
+  4h: RV mean=0.008095, std=0.005519
+  8h: RV mean=0.011530, std=0.007221
+  1d: RV mean=0.021531, std=0.011941
+
+================================================================================
+STEP 3: Feature engineering...
+================================================================================
+  2h: features computed, 14968 rows
+  4h: features computed, 7484 rows
+  8h: features computed, 3742 rows
+  1d: features computed, 1248 rows
+
+================================================================================
+STEP 4: Constructing target variables...
+================================================================================
+  2h/h=1: 14947 samples
+  2h/h=2: 14946 samples
+  2h/h=4: 14944 samples
+  2h/h=12: 14936 samples
+  4h/h=1: 7463 samples
+  4h/h=2: 7462 samples
+  4h/h=4: 7460 samples
+  4h/h=12: 7452 samples
+  8h/h=1: 3721 samples
+  8h/h=2: 3720 samples
+  8h/h=4: 3718 samples
+  8h/h=12: 3710 samples
+  1d/h=1: 1227 samples
+  1d/h=2: 1226 samples
+  1d/h=4: 1224 samples
+  1d/h=12: 1216 samples
+
+================================================================================
+STEP 5-7: Walk-forward validation with SVR...
+================================================================================
+  Running 2h/h=1/linear (train=10462, test=4485)...
+    DONE in 4.5s: MAE=0.001680, RMSE=0.002514, MAPE=42.35%, R2=0.4888
+  Running 2h/h=1/rbf (train=10462, test=4485)...
+    DONE in 6.1s: MAE=0.002390, RMSE=0.003705, MAPE=56.72%, R2=-0.1105
+  Running 2h/h=2/linear (train=10462, test=4484)...
+    DONE in 4.7s: MAE=0.001881, RMSE=0.002767, MAPE=47.14%, R2=0.3804
+  Running 2h/h=2/rbf (train=10462, test=4484)...
+    DONE in 7.7s: MAE=0.002709, RMSE=0.004293, MAPE=65.38%, R2=-0.4914
+  Running 2h/h=4/linear (train=10460, test=4484)...
+    DONE in 5.5s: MAE=0.002427, RMSE=0.003469, MAPE=64.69%, R2=0.0262
+  Running 2h/h=4/rbf (train=10460, test=4484)...
+    DONE in 7.8s: MAE=0.003057, RMSE=0.004685, MAPE=80.99%, R2=-0.7762
+  Running 2h/h=12/linear (train=10455, test=4481)...
+    DONE in 4.9s: MAE=0.002448, RMSE=0.003484, MAPE=66.28%, R2=0.0174
+  Running 2h/h=12/rbf (train=10455, test=4481)...
+    DONE in 8.6s: MAE=0.003231, RMSE=0.004983, MAPE=88.95%, R2=-1.0096
+  Running 4h/h=1/linear (train=5224, test=2239)...
+    DONE in 2.4s: MAE=0.002282, RMSE=0.003268, MAPE=39.47%, R2=0.4435
+  Running 4h/h=1/rbf (train=5224, test=2239)...
+    DONE in 4.5s: MAE=0.003273, RMSE=0.004808, MAPE=54.42%, R2=-0.2046
+  Running 4h/h=2/linear (train=5223, test=2239)...
+    DONE in 2.4s: MAE=0.002605, RMSE=0.003629, MAPE=46.11%, R2=0.3139
+  Running 4h/h=2/rbf (train=5223, test=2239)...
+    DONE in 5.0s: MAE=0.003478, RMSE=0.004908, MAPE=62.06%, R2=-0.2549
+  Running 4h/h=4/linear (train=5222, test=2238)...
+    DONE in 2.4s: MAE=0.003196, RMSE=0.004384, MAPE=60.70%, R2=-0.0009
+  Running 4h/h=4/rbf (train=5222, test=2238)...
+    DONE in 5.4s: MAE=0.003968, RMSE=0.005645, MAPE=74.55%, R2=-0.6595
+  Running 4h/h=12/linear (train=5216, test=2236)...
+    DONE in 2.4s: MAE=0.003221, RMSE=0.004433, MAPE=60.01%, R2=-0.0234
+  Running 4h/h=12/rbf (train=5216, test=2236)...
+    DONE in 5.6s: MAE=0.004023, RMSE=0.005940, MAPE=78.17%, R2=-0.8374
+  Running 8h/h=1/linear (train=2604, test=1117)...
+    DONE in 1.5s: MAE=0.003265, RMSE=0.004522, MAPE=40.72%, R2=0.4571
+  Running 8h/h=1/rbf (train=2604, test=1117)...
+    DONE in 2.5s: MAE=0.004093, RMSE=0.005524, MAPE=49.96%, R2=0.1898
+  Running 8h/h=2/linear (train=2604, test=1116)...
+    DONE in 1.4s: MAE=0.003631, RMSE=0.004985, MAPE=45.21%, R2=0.3408
+  Running 8h/h=2/rbf (train=2604, test=1116)...
+    DONE in 2.7s: MAE=0.004690, RMSE=0.006497, MAPE=57.24%, R2=-0.1200
+  Running 8h/h=4/linear (train=2602, test=1116)...
+    DONE in 1.4s: MAE=0.004343, RMSE=0.005957, MAPE=57.00%, R2=0.0587
+  Running 8h/h=4/rbf (train=2602, test=1116)...
+    DONE in 3.0s: MAE=0.005600, RMSE=0.007673, MAPE=71.50%, R2=-0.5620
+  Running 8h/h=12/linear (train=2597, test=1113)...
+    DONE in 1.4s: MAE=0.004587, RMSE=0.006131, MAPE=62.09%, R2=0.0053
+  Running 8h/h=12/rbf (train=2597, test=1113)...
+    DONE in 3.1s: MAE=0.005714, RMSE=0.007872, MAPE=75.07%, R2=-0.6399
+  Running 1d/h=1/linear (train=858, test=369)...
+    DONE in 0.6s: MAE=0.005594, RMSE=0.008228, MAPE=34.10%, R2=0.5140
+  Running 1d/h=1/rbf (train=858, test=369)...
+    DONE in 0.6s: MAE=0.007286, RMSE=0.010881, MAPE=43.06%, R2=0.1500
+  Running 1d/h=2/linear (train=858, test=368)...
+    DONE in 0.6s: MAE=0.006613, RMSE=0.009657, MAPE=40.07%, R2=0.3318
+  Running 1d/h=2/rbf (train=858, test=368)...
+    DONE in 0.6s: MAE=0.008111, RMSE=0.011417, MAPE=48.63%, R2=0.0660
+  Running 1d/h=4/linear (train=856, test=368)...
+    DONE in 0.6s: MAE=0.008095, RMSE=0.011883, MAPE=48.53%, R2=-0.0118
+  Running 1d/h=4/rbf (train=856, test=368)...
+    DONE in 0.7s: MAE=0.009438, RMSE=0.013318, MAPE=60.30%, R2=-0.2710
+  Running 1d/h=12/linear (train=851, test=365)...
+    DONE in 0.7s: MAE=0.007771, RMSE=0.011984, MAPE=45.63%, R2=-0.0249
+  Running 1d/h=12/rbf (train=851, test=365)...
+    DONE in 0.7s: MAE=0.010569, RMSE=0.015266, MAPE=64.00%, R2=-0.6630
+
+Total walk-forward time: 102.2s
+
+================================================================================
+STEP 9: Best kernel per (timeframe, horizon)...
+================================================================================
+  2h/h=1: Best = linear (RMSE=0.002514)
+  2h/h=2: Best = linear (RMSE=0.002767)
+  2h/h=4: Best = linear (RMSE=0.003469)
+  2h/h=12: Best = linear (RMSE=0.003484)
+  4h/h=1: Best = linear (RMSE=0.003268)
+  4h/h=2: Best = linear (RMSE=0.003629)
+  4h/h=4: Best = linear (RMSE=0.004384)
+  4h/h=12: Best = linear (RMSE=0.004433)
+  8h/h=1: Best = linear (RMSE=0.004522)
+  8h/h=2: Best = linear (RMSE=0.004985)
+  8h/h=4: Best = linear (RMSE=0.005957)
+  8h/h=12: Best = linear (RMSE=0.006131)
+  1d/h=1: Best = linear (RMSE=0.008228)
+  1d/h=2: Best = linear (RMSE=0.009657)
+  1d/h=4: Best = linear (RMSE=0.011883)
+  1d/h=12: Best = linear (RMSE=0.011984)
+
+================================================================================
+STEP 10: Generating figures...
+================================================================================
+  Figure 1: BTC Daily Closing Price...
+  Figure 2: Prediction vs Actual (1d, h=1)...
+  Figure 3: RMSE bar chart...
+  Figure 4: R-squared heatmap...
+  Figure 5: Scatter plot (1d, h=1)...
+  Figure 6: Feature importance (permutation, 1d, h=1, RBF)...
+  Figure 7 (bonus): Feature importance (permutation, 1d, h=1, Linear)...
+
+  --- Figure verification ---
+  Figure 1: fig1_btc_daily_price.png [OK] (270 KB)
+  Figure 2: fig2_pred_vs_actual_1d_h1.png [OK] (481 KB)
+  Figure 3: fig3_rmse_bar_chart.png [OK] (206 KB)
+  Figure 4: fig4_r2_heatmap.png [OK] (141 KB)
+  Figure 5: fig5_scatter_1d_h1.png [OK] (269 KB)
+  Figure 6: fig6_feature_importance_1d_h1_rbf.png [OK] (143 KB)
+  Figure 7: fig7_feature_importance_1d_h1_linear.png [OK] (143 KB)
+
+================================================================================
+STEP 11: STRUCTURED RESULTS SUMMARY
+================================================================================
+
+--------------------------------------------------------------------------------------------------------------
+TF     Horizon  Kernel   MAE          RMSE         MAPE(%)    R2        
+--------------------------------------------------------------------------------------------------------------
+2h     h=1     linear   0.001680     0.002514     42.35      0.4888    
+2h     h=1     rbf      0.002390     0.003705     56.72      -0.1105   
+
+2h     h=2     linear   0.001881     0.002767     47.14      0.3804    
+2h     h=2     rbf      0.002709     0.004293     65.38      -0.4914   
+
+2h     h=4     linear   0.002427     0.003469     64.69      0.0262    
+2h     h=4     rbf      0.003057     0.004685     80.99      -0.7762   
+
+2h     h=12    linear   0.002448     0.003484     66.28      0.0174    
+2h     h=12    rbf      0.003231     0.004983     88.95      -1.0096   
+
+4h     h=1     linear   0.002282     0.003268     39.47      0.4435    
+4h     h=1     rbf      0.003273     0.004808     54.42      -0.2046   
+
+4h     h=2     linear   0.002605     0.003629     46.11      0.3139    
+4h     h=2     rbf      0.003478     0.004908     62.06      -0.2549   
+
+4h     h=4     linear   0.003196     0.004384     60.70      -0.0009   
+4h     h=4     rbf      0.003968     0.005645     74.55      -0.6595   
+
+4h     h=12    linear   0.003221     0.004433     60.01      -0.0234   
+4h     h=12    rbf      0.004023     0.005940     78.17      -0.8374   
+
+8h     h=1     linear   0.003265     0.004522     40.72      0.4571    
+8h     h=1     rbf      0.004093     0.005524     49.96      0.1898    
+
+8h     h=2     linear   0.003631     0.004985     45.21      0.3408    
+8h     h=2     rbf      0.004690     0.006497     57.24      -0.1200   
+
+8h     h=4     linear   0.004343     0.005957     57.00      0.0587    
+8h     h=4     rbf      0.005600     0.007673     71.50      -0.5620   
+
+8h     h=12    linear   0.004587     0.006131     62.09      0.0053    
+8h     h=12    rbf      0.005714     0.007872     75.07      -0.6399   
+
+1d     h=1     linear   0.005594     0.008228     34.10      0.5140    
+1d     h=1     rbf      0.007286     0.010881     43.06      0.1500    
+
+1d     h=2     linear   0.006613     0.009657     40.07      0.3318    
+1d     h=2     rbf      0.008111     0.011417     48.63      0.0660    
+
+1d     h=4     linear   0.008095     0.011883     48.53      -0.0118   
+1d     h=4     rbf      0.009438     0.013318     60.30      -0.2710   
+
+1d     h=12    linear   0.007771     0.011984     45.63      -0.0249   
+1d     h=12    rbf      0.010569     0.015266     64.00      -0.6630   
+
+
+----------------------------------------------------------------------
+BEST KERNEL PER (TIMEFRAME, HORIZON) - Lowest RMSE
+----------------------------------------------------------------------
+TF     Horizon  Best       RMSE         MAE          MAPE(%)    R2        
+----------------------------------------------------------------------
+2h     h=1     linear     0.002514     0.001680     42.35      0.4888    
+2h     h=2     linear     0.002767     0.001881     47.14      0.3804    
+2h     h=4     linear     0.003469     0.002427     64.69      0.0262    
+2h     h=12    linear     0.003484     0.002448     66.28      0.0174    
+4h     h=1     linear     0.003268     0.002282     39.47      0.4435    
+4h     h=2     linear     0.003629     0.002605     46.11      0.3139    
+4h     h=4     linear     0.004384     0.003196     60.70      -0.0009   
+4h     h=12    linear     0.004433     0.003221     60.01      -0.0234   
+8h     h=1     linear     0.004522     0.003265     40.72      0.4571    
+8h     h=2     linear     0.004985     0.003631     45.21      0.3408    
+8h     h=4     linear     0.005957     0.004343     57.00      0.0587    
+8h     h=12    linear     0.006131     0.004587     62.09      0.0053    
+1d     h=1     linear     0.008228     0.005594     34.10      0.5140    
+1d     h=2     linear     0.009657     0.006613     40.07      0.3318    
+1d     h=4     linear     0.011883     0.008095     48.53      -0.0118   
+1d     h=12    linear     0.011984     0.007771     45.63      -0.0249   
+
+================================================================================
+ANALYSIS COMPLETE
+All figures saved to: /home/z/my-project/download/volatility_svm_project/output
+================================================================================

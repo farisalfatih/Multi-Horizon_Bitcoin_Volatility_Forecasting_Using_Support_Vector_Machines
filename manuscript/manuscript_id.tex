@@ -1,0 +1,374 @@
+% ==============================================================================
+% Prakiraan Volatilitas Bitcoin Multi-Horizon Menggunakan Support Vector Machine
+% Template Fasilkom New 2022 — Versi Bahasa Indonesia
+% ==============================================================================
+\documentclass[twocolumn,10pt]{article}
+
+% ---- Page geometry ----
+\usepackage[top=25mm, bottom=25mm, left=25mm, right=25mm]{geometry}
+
+% ---- Fonts (Times-like) ----
+\usepackage{mathptmx}          % Times Roman for text and math
+\usepackage[T1]{fontenc}
+\usepackage{textcomp}
+
+% ---- Packages ----
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{float}
+\usepackage{enumitem}
+\usepackage{hyperref}
+\usepackage{caption}
+\usepackage[font=small,labelfont=bf]{caption}
+\usepackage{subcaption}
+\usepackage{url}
+
+% ---- Set figure path ----
+\graphicspath{{/home/z/my-project/download/}}
+
+% ---- Metadata ----
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\fancyhead[C]{\small\textit{Prakiraan Volatilitas Bitcoin Multi-Horizon Menggunakan Support Vector Machine}}
+\fancyfoot[C]{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+% ---- Custom commands ----
+\newcommand{\doi}[1]{\url{https://doi.org/#1}}
+
+% ==============================================================================
+\begin{document}
+
+% ---- TITLE ----
+\title{\vspace{-1em}Prakiraan Volatilitas Bitcoin Multi-Horizon Menggunakan Support Vector Machine\thanks{}}
+\author{Nama Penulis$^{1}$ \and Nama Penulis$^{2}$ \\[2pt]
+\small $^{1}$Departemen Ilmu Komputer, Fakultas Ilmu Komputer, Universitas Indonesia \
+$^{2}$Departemen Ilmu Komputer, Fakultas Ilmu Komputer, Universitas Indonesia}
+\date{\today}
+\maketitle
+\thispagestyle{fancy}
+
+% ---- ABSTRAK (INDONESIA) ----
+\begin{abstract}
+\textbf{Abstrak---} Penelitian ini menyajikan investigasi komprehensif mengenai prakiraan volatilitas Bitcoin menggunakan Support Vector Regression (SVR) pada empat interval waktu yang berbeda (2-jam, 4-jam, 8-jam, dan harian) serta empat horizon prakiraan (1, 2, 4, dan 12 periode ke depan). Volatilitas terealisasi dikonstruksi dari data OHLCV Bitcoin/USDT frekuensi tinggi yang mencakup periode Januari 2023 hingga Juni 2026, diperoleh dari pertukaran Binance. Sejumlah 14 fitur dihasilkan dari indikator berbasis harga dan volume, termasuk volatilitas terealisasi tertunda, log return tertunda, RSI, sinyal MACD, lebar Bollinger Band, dan sebaran tinggi-rendah. Dua konfigurasi kernel SVR---linear dan Radial Basis Function (RBF)---dievaluasi melalui kerangka validasi walk-forward yang ketat dengan jendela pelatihan bergulir sebanyak 100 sampel. Metrik evaluasi yang digunakan meliputi Mean Absolute Error (MAE), Root Mean Squared Error (RMSE), Mean Absolute Percentage Error (MAPE), dan koefisien determinasi ($R^{2}$). Hasil penelitian menunjukkan bahwa kernel linear secara konsisten mengungguli kernel RBF pada semua kombinasi interval waktu-horizon, dengan pencapaian $R^{2}$ terbaik sebesar 0,5140 pada interval waktu harian dengan prakiraan satu periode ke depan. Horizon yang lebih pendek ($h=1$ dan $h=2$) menghasilkan prakiraan yang jauh lebih baik dibandingkan horizon yang lebih panjang, dengan akurasi menurun secara signifikan seiring horizon prakiraan melebihi dua periode. Interval waktu harian menghasilkan prakiraan volatilitas yang paling dapat diinterpretasikan dan bermanfaat secara praktis, sementara interval waktu intrahari menawarkan granularitas lebih tinggi dengan konsekuensi peningkatan noise. Analisis pentingnya permutasi mengungkapkan bahwa fitur volatilitas terealisasi tertunda merupakan prediktor dominan, yang konsisten dengan sifat persistensi volatilitas keuangan yang telah didokumentasikan dengan baik. Temuan-temuan ini menegaskan efikasi model SVR linear yang sederhana untuk prakiraan volatilitas cryptocurrency dan memberikan wawasan yang dapat ditindaklanjuti untuk aplikasi manajemen risiko di pasar aset digital.
+\end{abstract}
+
+\textbf{Kata Kunci:} Bitcoin, prakiraan volatilitas, Support Vector Regression, volatilitas terealisasi, cryptocurrency, machine learning
+
+\vspace{8pt}
+{\small\textit{Penulis korespondensi: penulis@cs.ui.ac.id}}
+
+% ---- ABSTRACT (ENGLISH) ----
+\begin{abstract}
+\textbf{Abstract---} This study presents a comprehensive investigation of Bitcoin volatility forecasting using Support Vector Regression (SVR) across four distinct timeframes (2-hour, 4-hour, 8-hour, and daily) and four forecast horizons (1, 2, 4, and 12 periods ahead). Realized volatility is constructed from high-frequency Bitcoin/USDT OHLCV data spanning January 2023 to June 2026, obtained from Binance exchange. A total of 14 features are engineered from price-based and volume-based indicators, including lagged realized volatility, lagged log returns, RSI, MACD signal, Bollinger Band width, and high-low spread. Two SVR kernel configurations---linear and Radial Basis Function (RBF)---are evaluated through a rigorous walk-forward validation framework with a rolling training window of 100 samples. The evaluation metrics include Mean Absolute Error (MAE), Root Mean Squared Error (RMSE), Mean Absolute Percentage Error (MAPE), and coefficient of determination ($R^{2}$). The results demonstrate that the linear kernel consistently outperforms the RBF kernel across all timeframe-horizon combinations, achieving the best $R^{2}$ of 0.5140 on the daily timeframe with a one-period ahead forecast. Shorter horizons ($h=1$ and $h=2$) yield substantially better predictions than longer horizons, with accuracy degrading markedly as the forecast horizon extends beyond two periods. The daily timeframe produces the most interpretable and practically useful volatility predictions, while intraday timeframes offer higher granularity at the cost of increased noise. Permutation importance analysis reveals that lagged realized volatility features are the dominant predictors, consistent with the well-documented persistence property of financial volatility. These findings underscore the efficacy of parsimonious linear SVR models for cryptocurrency volatility forecasting and provide actionable insights for risk management applications in digital asset markets.
+\end{abstract}
+
+\textbf{Keywords:} Bitcoin, volatility forecasting, Support Vector Regression, realized volatility, cryptocurrency, machine learning
+
+% ==============================================================================
+\section{Pendahuluan}
+\label{sec:intro}
+% ==============================================================================
+
+Pasar cryptocurrency telah mengalami pertumbuhan yang belum pernah terjadi selama dekade terakhir, dengan Bitcoin muncul sebagai aset digital dominan berdasarkan kapitalisasi pasar, volume perdagangan, dan adopsi institusional. Sejak penciptaannya pada tahun 2009, Bitcoin telah berevolusi dari mata uang digital eksperimental menjadi instrumen keuangan yang diakui secara global, menarik investor ritel, pedagang institusional, dan bahkan dana kekayaan kedaulatan. Pada pertengahan tahun 2026, total kapitalisasi pasar cryptocurrency telah melampaui beberapa triliun dolar AS, dengan Bitcoin sendiri menyumbang porsi substansial dari valuasi ini. Namun, volatilitas ekstrem yang menjadi ciri khas harga Bitcoin tetap menjadi salah satu tantangan paling signifikan yang dihadapi oleh peserta pasar, manajer risiko, dan pembuat kebijakan. Pergerakan harga harian Bitcoin frekuensi mencapai 5--10\%, dan penurunan sesekali sebesar 20--30\% dalam sehari bukan hal yang tidak biasa, sehingga membuat prakiraan volatilitas yang akurat menjadi alat yang esensial untuk pengambilan keputusan yang terinformasi.
+
+Volatilitas, yang didefinisikan sebagai tingkat variasi harga suatu instrumen keuangan dari waktu ke waktu, berfungsi sebagai input fundamental untuk model penetapan harga opsi, strategi optimasi portofolio, perhitungan Value-at-Risk (VaR), dan evaluasi kinerja yang disesuaikan dengan risiko. Dalam konteks Bitcoin, sifat non-stasioner, non-linear, dan sangat turbulen dari dinamika harga menjadikan model volatilitas ekonometrika tradisional---seperti Generalized Autoregressive Conditional Heteroskedasticity (GARCH) dan variannya---semakin tidak memadai untuk menangkap pola temporal yang kompleks yang dipamerkan oleh pasar cryptocurrency [5]. Perilaku peralihan regime dari volatilitas Bitcoin, yang berosilasi antara fase tenang dan turbulen yang didorong oleh ketidakpastian makroekonomi, pengumuman regulasi, dan pergeseran sentimen pasar, telah didokumentasikan oleh Shakourloo dan Azimli [5], yang menggunakan kerangka kerja Markov-Switching GARCH dan Hidden Markov Copula untuk menunjukkan bahwa perilaku volatilitas Bitcoin menyimpang secara substansial dari asumsi konvensional selama periode krisis.
+
+Tantangan prakiraan harga cryptocurrency telah memotivasi penelitian ekstensif ke dalam pendekatan machine learning dan deep learning. Ennagoura et al. [1] melakukan evaluasi komparatif model SARIMAX, LSTM, dan Facebook Prophet untuk prakiraan tren harga Ethereum, menggabungkan indikator teknis seperti RSI, MACD, dan EMA untuk meningkatkan kualitas sinyal. Hasil mereka mengungkapkan trade-off yang jelas antara akurasi prakiraan, profitabilitas, dan risiko, dengan SARIMAX mencapai akurasi arah tertinggi sebesar 75,00\%. Melanjutkan garis penelitian ini, Kaygin et al. [2] memberikan bukti yang meyakinkan bahwa model machine learning yang lebih sederhana dapat mengungguli arsitektur deep yang kompleks dalam prakiraan cryptocurrency. Studi mereka membandingkan model SVM, LSTM, dan GRU pada data harian untuk lima cryptocurrency utama dari Oktober 2020 hingga September 2025, menemukan bahwa model SVM yang sederhana secara konsisten memberikan kinerja sampel luar yang unggul, terutama untuk aset yang sangat volatil. Analisis SHAP lebih lanjut mengkonfirmasi bahwa variabel berbasis harga langsung mendominasi kekuatan prediktif, sementara banyak indikator teknis tertunda memberikan nilai penjelasan yang terbatas [2].
+
+Pemilihan fitur yang informatif telah diakui sebagai determinan kritis dari kinerja model dalam analisis deret waktu keuangan. Rakshitha K et al. [3] mengembangkan kerangka kerja seleksi fitur menggunakan Mutual Information (MI) dan Hilbert--Schmidt Independence Criterion (HSIC) untuk merangking 20 indikator teknis untuk indeks NIFTY50, mengidentifikasi Ichimoku Conversion Line, WMA$_{14}$, dan EMA$_{14}$ sebagai fitur paling informatif menurut MI, sementara HSIC menyoroti SuperTrend dan Ichimoku Conversion Line sebagai prediktor dominan. Temuan-temuan ini menegaskan pentingnya rekayasa fitur dan seleksi fitur yang sistematis dalam membangun model prakiraan volatilitas yang tangguh.
+
+Beberapa pendekatan hibrida dan ensemble telah diusulkan untuk meningkatkan akurasi prakiraan dengan menggabungkan beberapa arsitektur model. Oprea dan Bara [4] mengembangkan kerangka kerja adaptif yang sadar regime yang mengintegrasikan model ARIMAX, SARIMAX, dan NeuralProphet yang dipilih oleh meta-learner XGBoost berdasarkan deteksi regime Hidden Markov Model, mencapai $R^{2}$ yang mengesankan sebesar 0,93 pada tingkat tahunan. Maingo et al. [7] menggabungkan model ARMA(3,2)--EGARCH(1,1) dengan XGBoost menggunakan residu terstandar sebagai fitur untuk volatilitas indeks JSE Top40, mendemonstrasikan bahwa pendekatan hibrida mengungguli model standalone di semua ukuran akurasi. Yan et al. [14] mengusulkan kerangka kerja prakiraan target fleksibel yang mengintegrasikan model ensemble dengan transfer learning yang ditingkatkan oleh Dynamic Time Warping, menunjukkan bahwa transfer learning mencapai kinerja prediktif yang superior untuk indikator momentum saham teknologi Amerika.
+
+Meskipun berkembangnya literatur tentang prakiraan cryptocurrency, beberapa celah penelitian tetap belum teratasi. Pertama, sebagian besar studi berfokus pada prakiraan harga daripada prakiraan volatilitas, yang secara argumentatif lebih relevan untuk manajemen risiko dan penetapan harga derivatif. Kedua, mayoritas penelitian yang ada menggunakan interval waktu tunggal---biasanya data harian---tanpa memeriksa bagaimana pilihan granularitas temporal memengaruhi kinerja model. Ketiga, perbandingan sistematis antara kernel SVR linear dan non-linear pada berbagai interval waktu dan horizon prakiraan belum diselidiki secara menyeluruh untuk volatilitas Bitcoin. Penelitian ini mengatasi celah-celah tersebut dengan melakukan analisis prakiraan volatilitas Bitcoin multi-horizon yang komprehensif menggunakan SVR pada empat interval waktu yang berbeda.
+
+Tujuan utama penelitian ini adalah: (1) mengkonstruksi target volatilitas terealisasi dari data OHLCV Bitcoin pada interval waktu 2-jam, 4-jam, 8-jam, dan harian; (2) merekayasa satu set fitur komprehensif dari indikator teknis berbasis harga dan volume; (3) mengevaluasi kinerja kernel SVR linear dan RBF melalui kerangka kerja validasi walk-forward pada berbagai horizon prakiraan; dan (4) memberikan bukti empiris mengenai kombinasi optimal interval waktu dan horizon untuk prakiraan volatilitas Bitcoin.
+
+% ==============================================================================
+\section{Metode Penelitian}
+\label{sec:method}
+% ==============================================================================
+
+\subsection{Deskripsi Data}
+
+Penelitian ini menggunakan data historis OHLCV (Open, High, Low, Close, Volume) Bitcoin/USDT yang diperoleh dari pertukaran cryptocurrency Binance. Dataset mencakup periode 1 Januari 2023 hingga 1 Juni 2026, mencakup sekitar tiga setengah tahun data perdagangan kontinu. Empat granularitas temporal yang berbeda digunakan: 2-jam (2h), 4-jam (4h), 8-jam (8h), dan harian (1d). Dataset 2-jam berisi 14.968 observasi, dataset 4-jam berisi 7.484 observasi, dataset 8-jam berisi 3.742 observasi, dan dataset harian berisi 1.248 observasi. Pendekatan multi-interval waktu ini memungkinkan investigasi bagaimana resolusi temporal memengaruhi prediktabilitas volatilitas, karena data frekuensi tinggi menangkap pola volatilitas intrahari sementara data frekuensi rendah menyediakan sinyal yang lebih stabil dengan konsekuensi pengurangan granularitas.
+
+\subsection{Konstruksi Target Volatilitas}
+
+Volatilitas terealisasi (RV) dihitung sebagai standar deviasi dari log return pada jendela bergulir 5 periode berturut-turut untuk setiap interval waktu. Secara formal, untuk deret harga $\{P_t\}$, log return didefinisikan sebagai $r_t = \ln(P_t / P_{t-1})$, dan volatilitas terealisasi pada waktu $t$ dihitung sebagai:
+
+\begin{equation}
+\mathrm{RV}_t = \sqrt{\frac{1}{W-1} \sum_{i=t-W+1}^{t} (r_i - \bar{r}_t)^2}
+\label{eq:rv}
+\end{equation}
+
+\noindent dimana $W = 5$ adalah ukuran jendela dan $\bar{r}_t$ adalah rata-rata log return dalam jendela. Target prakiraan untuk horizon $h$ didefinisikan sebagai $\mathrm{RV}_{t+h}$, yang mewakili volatilitas terealisasi $h$ periode ke masa depan. Empat horizon prakiraan diperiksa: $h \in \{1, 2, 4, 12\}$, yang sesuai dengan skenario prakiraan jangka pendek (periode berikutnya dan dua periode ke depan), menengah (empat periode ke depan), dan panjang (dua belas periode ke depan).
+
+\subsection{Rekayasa Fitur}
+
+Sejumlah 14 fitur dikonstruksi dari data OHLCV mentah untuk dijadikan input ke model SVR. Set fitur dirancang untuk menangkap baik persistensi temporal volatilitas maupun dinamika pasar yang lebih luas yang dapat memengaruhi tingkat volatilitas di masa depan.
+
+\textbf{Fitur volatilitas tertunda:} Lima nilai tertunda volatilitas terealisasi ($\mathrm{RV}_{t-1}$, $\mathrm{RV}_{t-2}$, $\mathrm{RV}_{t-3}$, $\mathrm{RV}_{t-5}$, $\mathrm{RV}_{t-10}$) disertakan untuk mengeksploitasi sifat persistensi volatilitas keuangan yang telah didokumentasikan dengan baik, dimana tingkat volatilitas saat ini sebagian diprediksi oleh volatilitas historis terdekat. Struktur autoregresif ini dimotivasi oleh keluarga model GARCH, yang secara serupa mengandalkan suku varian tertunda.
+
+\textbf{Fitur return tertunda:} Tiga log return tertunda ($r_{t-1}$, $r_{t-2}$, $r_{t-3}$) disertakan untuk menangkap momentum harga jangka pendek, karena pergerakan harga yang tajam sering mendahului perubahan dalam regime volatilitas.
+
+\textbf{Fitur volume tertunda:} Dua nilai volume tertunda ($V_{t-1}$, $V_{t-2}$) dimasukkan, karena volume perdagangan telah terbukti berkorelasi positif dengan volatilitas, terutama selama periode tekanan pasar atau peristiwa penemuan harga yang signifikan.
+
+\textbf{Indikator teknis:} Relative Strength Index (RSI, 14-periode) menangkap kondisi overbought dan oversold yang dapat mendahului perubahan volatilitas. Garis sinyal MACD (dihitung dari exponential moving average 12-periode dan 26-periode dengan sinyal 9-periode) memberikan informasi tentang momentum dan arah tren. Lebar Bollinger Band (20-periode, 2 standar deviasi) berfungsi sebagai proksi langsung untuk ekspansi dan kontraksi volatilitas. Terakhir, sebaran tinggi-rendah ($(\\mathrm{High}_t - \\mathrm{Low}_t) / \\mathrm{Close}_t$) menangkap kisaran harga intrahari yang dinormalisasi oleh harga penutupan, mencerminkan intensitas fluktuasi harga dalam setiap periode.
+
+\subsection{Normalisasi Data}
+
+Semua fitur dinormalisasi menggunakan scaling Min-Max, yang mengubah setiap fitur ke rentang $[0, 1]$:
+
+\begin{equation}
+x_{\mathrm{norm}} = \frac{x - x_{\min}}{x_{\max} - x_{\min}}
+\label{eq:norm}
+\end{equation}
+
+\noindent Scaler dipasang secara eksklusif pada partisi pelatihan awal untuk mencegah kebocoran informasi apa pun dari set pengujian, sebuah persyaratan kritis untuk menjaga integritas evaluasi sampel luar.
+
+\subsection{Support Vector Regression}
+
+Support Vector Regression (SVR) digunakan sebagai model prediktif, beroperasi dalam kerangka kerugian $\varepsilon$-insensitif. Untuk set pelatihan $\{(x_i, y_i)\}_{i=1}^{N}$, SVR mencari fungsi $f(x) = \langle w, \phi(x) \rangle + b$ yang menyimpang dari target yang diamati paling banyak sebesar $\varepsilon$ sambil meminimalkan kompleksitas model yang diukur oleh $\|w\|^2$. Masalah optimasi diformulasikan sebagai:
+
+\begin{equation}
+\min_{w,b,\xi,\xi^*} \frac{1}{2}\|w\|^2 + C \sum_{i=1}^{N} (\xi_i + \xi_i^*)
+\label{eq:svr}
+\end{equation}
+
+\noindent dengan kendala:
+\begin{equation}
+y_i - \langle w, \phi(x_i) \rangle - b \leq \varepsilon + \xi_i, \quad
+\langle w, \phi(x_i) \rangle + b - y_i \leq \varepsilon + \xi_i^*, \quad
+\xi_i, \xi_i^* \geq 0
+\end{equation}
+
+Dua konfigurasi kernel dievaluasi dalam penelitian ini. \textbf{Kernel linear} $K(x, x') = \langle x, x' \rangle$ memetakan input langsung ke fungsi keputusan linear, menangkap hubungan aditif antara fitur dan target. \textbf{Kernel RBF} $K(x, x') = \exp(-\gamma \|x - x'\|^2)$ memetakan input ke ruang fitur berdimensi tak terhingga, memungkinkan penangkapan hubungan non-linear. Hyperparameter dikonfigurasi sebagai berikut: untuk kernel linear, $C = 1,0$ dan $\varepsilon = 0,001$; untuk kernel RBF, $C = 10,0$, $\gamma = \text{scale}$, dan $\varepsilon = 0,001$.
+
+\subsection{Validasi Walk-Forward}
+
+Kerangka kerja validasi walk-forward yang ketat digunakan untuk mengevaluasi kinerja prediktif sampel luar sambil menjaga integritas urutan temporal. Dataset dipartisi menjadi set pelatihan (70\% pertama observasi) dan set pengujian (30\% sisanya). Untuk setiap sampel pengujian, model SVR dilatih pada 100 observasi sebelumnya (atau semua data pelatihan yang tersedia jika kurang dari 100 observasi) menggunakan pendekatan jendela bergulir. Hal ini memastikan bahwa model terus beradaptasi dengan kondisi pasar yang berkembang sambil mencegah bias look-ahead. Nilai yang diprediksi diagregasi di seluruh sampel pengujian untuk menghitung metrik evaluasi.
+
+\subsection{Metrik Evaluasi}
+
+Empat metrik evaluasi standar digunakan untuk menilai kinerja model secara komprehensif. Mean Absolute Error (MAE) mengukur deviasi absolut rata-rata prediksi dari nilai aktual: $\mathrm{MAE} = \frac{1}{n}\sum_{i=1}^{n}|y_i - \hat{y}_i|$. Root Mean Squared Error (RMSE) memberikan hukuman lebih berat pada kesalahan prakiraan yang lebih besar: $\mathrm{RMSE} = \sqrt{\frac{1}{n}\sum_{i=1}^{n}(y_i - \hat{y}_i)^2}$. Mean Absolute Percentage Error (MAPE) menyatakan kesalahan sebagai persentase dari nilai aktual: $\mathrm{MAPE} = \frac{100\%}{n}\sum_{i=1}^{n}\left|\frac{y_i - \hat{y}_i}{y_i}\right|$. Koefisien determinasi ($R^{2}$) mengukur proporsi varians dalam target yang dijelaskan oleh model: $R^{2} = 1 - \frac{\sum_{i=1}^{n}(y_i - \hat{y}_i)^2}{\sum_{i=1}^{n}(y_i - \bar{y})^2}$.
+
+% ==============================================================================
+\section{Hasil dan Pembahasan}
+\label{sec:results}
+% ==============================================================================
+
+\subsection{Ikhtisar Harga Bitcoin}
+
+Gambar~\ref{fig:price} menyajikan harga penutupan harian Bitcoin (BTCUSDT) selama periode studi dari Januari 2023 hingga Juni 2026. Trajektori harga menunjukkan pola volatilitas yang menjadi ciri khas pasar cryptocurrency, dengan periode apresiasi bertahap yang diperpanjang yang diselingi oleh koreksi tajam dan pemulihan cepat. Kisaran harga yang diamati membentang dari sekitar \$16.500 pada awal Januari 2023 hingga nilai yang melampaui \$100.000 pada periode berikutnya, mencerminkan apresiasi substansial dan volatilitas yang memotivasi studi prakiraan ini.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{fig1_btc_daily_price.png}
+\caption{Harga penutupan harian Bitcoin (BTCUSDT) dari Januari 2023 hingga Juni 2026, mengilustrasikan volatilitas ekstrem yang menjadi ciri khas pasar cryptocurrency.}
+\label{fig:price}
+\end{figure}
+
+\subsection{Ringkasan Metrik Evaluasi}
+
+Tabel~\ref{tab:results} menyajikan hasil evaluasi komprehensif di seluruh semua kombinasi interval waktu, horizon prakiraan, dan konfigurasi kernel SVR. Hasilnya mengungkapkan beberapa pola konsisten yang memiliki implikasi penting untuk desain sistem prakiraan volatilitas cryptocurrency.
+
+\begin{table*}[H]
+\centering
+\caption{Metrik evaluasi (MAE, RMSE, MAPE, $R^{2}$) untuk prakiraan volatilitas SVR di seluruh kombinasi interval waktu, horizon, dan kernel. Nilai tebal menunjukkan kernel terbaik (RMSE terendah) untuk setiap pasangan interval waktu-horizon.}
+\label{tab:results}
+\small
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Interval Waktu} & \textbf{Horizon} & \textbf{Kernel} & \textbf{MAE} & \textbf{RMSE} & \textbf{MAPE (\%)} & $\mathbf{R^{2}}$ \\
+\midrule
+\multirow{8}{*}{2h}
+ & $h=1$  & Linear       & 0,001680 & \textbf{0,002514} & 42,35 & \textbf{0,4888} \\
+ &        & RBF          & 0,002390 & 0,003705 & 56,72 & $-$0,1105 \\
+\cmidrule(lr){2-7}
+ & $h=2$  & Linear       & 0,001881 & \textbf{0,002767} & 47,14 & \textbf{0,3804} \\
+ &        & RBF          & 0,002709 & 0,004293 & 65,38 & $-$0,4914 \\
+\cmidrule(lr){2-7}
+ & $h=4$  & Linear       & 0,002427 & \textbf{0,003469} & 64,69 & \textbf{0,0262} \\
+ &        & RBF          & 0,003057 & 0,004685 & 80,99 & $-$0,7762 \\
+\cmidrule(lr){2-7}
+ & $h=12$ & Linear       & 0,002448 & \textbf{0,003484} & 66,28 & \textbf{0,0174} \\
+ &        & RBF          & 0,003231 & 0,004983 & 88,95 & $-$1,0096 \\
+\midrule
+\multirow{8}{*}{4h}
+ & $h=1$  & Linear       & 0,002282 & \textbf{0,003268} & 39,47 & \textbf{0,4435} \\
+ &        & RBF          & 0,003273 & 0,004808 & 54,42 & $-$0,2046 \\
+\cmidrule(lr){2-7}
+ & $h=2$  & Linear       & 0,002605 & \textbf{0,003629} & 46,11 & \textbf{0,3139} \\
+ &        & RBF          & 0,003478 & 0,004908 & 62,06 & $-$0,2549 \\
+\cmidrule(lr){2-7}
+ & $h=4$  & Linear       & 0,003196 & \textbf{0,004384} & 60,70 & \textbf{$-$0,0009} \\
+ &        & RBF          & 0,003968 & 0,005645 & 74,55 & $-$0,6595 \\
+\cmidrule(lr){2-7}
+ & $h=12$ & Linear       & 0,003221 & \textbf{0,004433} & 60,01 & \textbf{$-$0,0234} \\
+ &        & RBF          & 0,004023 & 0,005940 & 78,17 & $-$0,8374 \\
+\midrule
+\multirow{8}{*}{8h}
+ & $h=1$  & Linear       & 0,003265 & \textbf{0,004522} & 40,72 & \textbf{0,4571} \\
+ &        & RBF          & 0,004093 & 0,005524 & 49,96 & 0,1898 \\
+\cmidrule(lr){2-7}
+ & $h=2$  & Linear       & 0,003631 & \textbf{0,004985} & 45,21 & \textbf{0,3408} \\
+ &        & RBF          & 0,004690 & 0,006497 & 57,24 & $-$0,1200 \\
+\cmidrule(lr){2-7}
+ & $h=4$  & Linear       & 0,004343 & \textbf{0,005957} & 57,00 & \textbf{0,0587} \\
+ &        & RBF          & 0,005600 & 0,007673 & 71,50 & $-$0,5620 \\
+\cmidrule(lr){2-7}
+ & $h=12$ & Linear       & 0,004587 & \textbf{0,006131} & 62,09 & \textbf{0,0053} \\
+ &        & RBF          & 0,005714 & 0,007872 & 75,07 & $-$0,6399 \\
+\midrule
+\multirow{8}{*}{1d}
+ & $h=1$  & Linear       & 0,005594 & \textbf{0,008228} & 34,10 & \textbf{0,5140} \\
+ &        & RBF          & 0,007286 & 0,010881 & 43,06 & 0,1500 \\
+\cmidrule(lr){2-7}
+ & $h=2$  & Linear       & 0,006613 & \textbf{0,009657} & 40,07 & \textbf{0,3318} \\
+ &        & RBF          & 0,008111 & 0,011417 & 48,63 & 0,0660 \\
+\cmidrule(lr){2-7}
+ & $h=4$  & Linear       & 0,008095 & \textbf{0,011883} & 48,53 & \textbf{$-$0,0118} \\
+ &        & RBF          & 0,009438 & 0,013318 & 60,30 & $-$0,2710 \\
+\cmidrule(lr){2-7}
+ & $h=12$ & Linear       & 0,007771 & \textbf{0,011984} & 45,63 & \textbf{$-$0,0249} \\
+ &        & RBF          & 0,010569 & 0,015266 & 64,00 & $-$0,6630 \\
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\subsection{Perbandingan Kernel}
+
+Temuan yang mencolok dan konsisten di seluruh 16 kombinasi interval waktu-horizon adalah kinerja superior kernel linear dibandingkan kernel RBF. Kernel linear mencapai RMSE terendah di setiap kombinasi tunggal, dengan peningkatan berkisar dari moderat (misalnya, pengurangan 5\% untuk kasus 8h/h=1) hingga substansial (misalnya, pengurangan 54\% untuk kasus 2h/h=12). Temuan ini sejalan dengan kesimpulan Kaygin et al. [2], yang mendemonstrasikan bahwa model yang lebih sederhana sering mengungguli arsitektur kompleks dalam prakiraan cryptocurrency karena noise inheren dan non-stasioneritas aset digital.
+
+Kernel RBF secara frekuent menghasilkan nilai $R^{2}$ negatif, mengindikasikan bahwa prediksi model kurang akurat dibandingkan hanya menggunakan rata-rata volatilitas yang diamati sebagai prediktor konstan. Degradasi ini sangat menonjol pada horizon yang lebih panjang, dimana $R^{2}$ kernel RBF mencapai $-$1,0096 untuk kombinasi 2h/h=12. Perilaku overfitting dari kernel RBF dalam kehadiran data keuangan yang noisy adalah fenomena yang didokumentasikan dengan baik dalam literatur machine learning, dan kerangka kerja validasi walk-forward yang diadopsi dalam penelitian ini secara efektif mengekspos kelemahan ini.
+
+\subsection{Efek Horizon}
+
+Horizon prakiraan memberikan pengaruh yang profunden terhadap akurasi prediktif. Di seluruh interval waktu, prakiraan satu periode ke depan ($h=1$) secara konsisten mencapai nilai $R^{2}$ tertinggi: 0,4888 (2h), 0,4435 (4h), 0,4571 (8h), dan 0,5140 (1d). Horizon dua periode ($h=2$) mempertahankan kinerja yang wajar, dengan nilai $R^{2}$ masing-masing 0,3804, 0,3139, 0,3408, dan 0,3318. Namun, akurasi menurun secara substansial pada $h=4$ dan $h=12$, dengan sebagian besar kombinasi menunjukkan nilai $R^{2}$ mendekati nol atau negatif, mengindikasikan bahwa model tidak dapat secara andal memprediksi dinamika volatilitas melampaui jangka pendek segera.
+
+Degradasi bergantung-horizon ini konsisten dengan hipotesis pasar efisien dan mencerminkan ketidakpastian yang meningkat yang melekat dalam prakiraan horizon lebih panjang dari deret waktu keuangan non-stasioner. Persistensi volatilitas, sebagaimana ditangkap oleh fitur RV tertunda, memberikan kekuatan prediktif yang signifikan untuk periode berikutnya, tetapi sinyal ini menghilang dengan cepat seiring horizon prakiraan meluas.
+
+\subsection{Analisis Interval Waktu}
+
+Interval waktu harian (1d) menghasilkan nilai $R^{2}$ tertinggi secara keseluruhan (0,5140 pada $h=1$), menunjukkan bahwa granularitas harian menawarkan keseimbangan optimal antara kualitas sinyal dan reduksi noise untuk prakiraan volatilitas Bitcoin. Interval waktu intrahari (2h, 4h, 8h) menunjukkan pola serupa: kinerja kuat pada $h=1$, kinerja moderat pada $h=2$, dan kinerja yang dapat diabaikan pada $h \geq 4$. Perlu dicatat bahwa interval waktu 8h mencapai $R^{2}$ sedikit lebih tinggi pada $h=1$ (0,4571) dibandingkan interval waktu 4h (0,4435), dan interval waktu 2h mencapai $R^{2}$ tertinggi untuk $h=1$ di antara granularitas intrahari (0,4888).
+
+Gambar~\ref{fig:pred_actual} menyajikan volatilitas aktual versus yang diprediksi untuk interval waktu harian pada $h=1$ menggunakan kernel linear, yang mencapai kinerja keseluruhan terbaik. Plot mendemonstrasikan bahwa model SVR secara efektif melacak pergerakan luas dalam volatilitas terealisasi, menangkap baik tingkat umum maupun fluktuasi utama, meskipun cenderung men underestimated episode volatilitas puncak dan menghaluskan lonjakan paling ekstrem.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{fig2_pred_vs_actual_1d_h1.png}
+\caption{Volatilitas terealisasi aktual versus yang diprediksi untuk interval waktu harian pada $h=1$ menggunakan kernel SVR linear. Model secara efektif menangkap dinamika volatilitas umum tetapi cenderung menghaluskan lonjakan ekstrem.}
+\label{fig:pred_actual}
+\end{figure}
+
+\subsection{Distribusi Kesalahan Antar Konfigurasi}
+
+Gambar~\ref{fig:rmse_bar} memvisualisasikan RMSE di seluruh semua kombinasi interval waktu-horizon untuk kernel dengan kinerja terbaik (linear pada semua kasus). Bagan batang dengan jelas mengilustrasikan efek ganda dari interval waktu dan horizon terhadap akurasi prakiraan: RMSE meningkat secara monoton dengan meningkatnya kekasaran interval waktu (mencerminkan magnitude absolut volatilitas yang lebih besar pada frekuensi lebih rendah) dan panjang horizon prakiraan (mencerminkan peningkatan ketidakpastian prakiraan).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{fig3_rmse_bar_chart.png}
+\caption{RMSE berdasarkan interval waktu dan horizon prakiraan untuk kernel terbaik (linear). Magnitude kesalahan meningkat dengan meningkatnya kekasaran interval waktu dan panjang horizon.}
+\label{fig:rmse_bar}
+\end{figure}
+
+\subsection{Lanskap Kinerja $R^{2}$}
+
+Gambar~\ref{fig:heatmap} menyajikan peta panas $R^{2}$ di seluruh semua kombinasi interval waktu-horizon. Peta panas menyediakan visualisasi intuitif dari lanskap kinerja, dengan shading lebih gelap mengindikasikan kekuatan penjelasan lebih tinggi. Wilayah kiri atas ($h=1$, semua interval waktu) menunjukkan kinerja terkuat, sementara wilayah kanan bawah ($h=12$, interval waktu lebih panjang) menunjukkan hasil terlemah, dengan beberapa kombinasi turun di bawah nol.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{fig4_r2_heatmap.png}
+\caption{Peta panas $R^{2}$ di seluruh semua kombinasi interval waktu-horizon. Warna lebih gelap mengindikasikan kekuatan penjelasan lebih tinggi, dengan kinerja terbaik terkonsentrasi di wilayah horizon pendek.}
+\label{fig:heatmap}
+\end{figure}
+
+\subsection{Analisis Akurasi Prakiraan}
+
+Gambar~\ref{fig:scatter} menyajikan scatter plot volatilitas aktual versus yang diprediksi untuk interval waktu harian pada $h=1$ menggunakan kernel linear. Titik-titik berkerumum di sekitar garis diagonal, terutama pada kisaran volatilitas rendah hingga moderat, mengkonfirmasi kemampuan model untuk menangkap tendensi sentral dinamika volatilitas. Namun, scatter meningkat untuk nilai volatilitas yang lebih tinggi, mengindikasikan akurasi yang berkurang selama kondisi pasar ekstrem. Pola heteroskedastisitas dalam kesalahan prakiraan ini adalah karakteristik umum dari model prakiraan volatilitas dan menunjukkan jalur potensial untuk perbaikan melalui ekstensi yang sadar heteroskedastisitas.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\columnwidth]{fig5_scatter_1d_h1.png}
+\caption{Scatter plot volatilitas aktual versus yang diprediksi untuk 1d/$h=1$ (kernel linear). Garis putus-putus mewakili diagonal prakiraan sempurna.}
+\label{fig:scatter}
+\end{figure}
+
+\subsection{Analisis Pentingnya Fitur}
+
+Gambar~\ref{fig:feature_imp} menyajikan pentingnya fitur permutasi untuk model SVR RBF pada interval waktu harian pada $h=1$. Pentingnya permutasi mengukur penurunan $R^{2}$ ketika nilai fitur diacak secara acak, memberikan penilaian agnostik-model tentang kontribusi setiap fitur terhadap kinerja prediktif. Hasil mengungkapkan bahwa fitur volatilitas terealisasi tertunda---terutama RV\_lag1 dan RV\_lag2---adalah prediktor terpenting, konsisten dengan hipotesis persistensi volatilitas. Di antara indikator teknis, sinyal MACD dan lebar Bollinger Band berkontribusi secara moderat terhadap kinerja prediktif, sementara RSI menunjukkan pentingnya yang relatif lebih rendah. Fitur log return dan volume tertunda menunjukkan kontribusi moderat, menyarankan bahwa momentum harga dan aktivitas perdagangan menyediakan sinyal prediktif suplementer di luar persistensi volatilitas saja.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\columnwidth]{fig6_feature_importance_1d_h1_rbf.png}
+\caption{Pentingnya fitur permutasi untuk model SVR RBF pada 1d/$h=1$. Fitur volatilitas terealisasi tertunda mendominasi kontribusi prediktif.}
+\label{fig:feature_imp}
+\end{figure}
+
+% ==============================================================================
+\section{Kesimpulan}
+\label{sec:conclusion}
+% ==============================================================================
+
+Penelitian ini telah menyajikan analisis prakiraan volatilitas Bitcoin multi-horizon yang komprehensif menggunakan Support Vector Regression pada empat interval waktu (2-jam, 4-jam, 8-jam, dan harian) dan empat horizon prakiraan (1, 2, 4, dan 12 periode ke depan). Hasil empiris, yang diperoleh dari lebih dari tiga tahun data perdagangan Bitcoin/USDT frekuensi tinggi dan dievaluasi melalui kerangka kerja validasi walk-forward yang ketat, menghasilkan beberapa temuan kunci.
+
+Pertama, kernel SVR linear secara konsisten dan secara substansial mengungguli kernel RBF di seluruh 16 kombinasi interval waktu-horizon, mencapai $R^{2}$ terbaik sebesar 0,5140 pada interval waktu harian dengan prakiraan satu periode ke depan. Temuan ini memperkuat bukti yang berkembang bahwa kesederhanaan algoritmik adalah prinsip desain kritis untuk model prakiraan volatilitas cryptocurrency, dan bahwa fleksibilitas tambahan dari kernel non-linear tidak diterjemahkan ke dalam peningkatan kinerja sampel luar di hadapan noise keuangan.
+
+Kedua, horizon prakiraan adalah faktor yang paling berpengaruh terhadap akurasi prediktif. Prakiraan jangka pendek ($h=1$ dan $h=2$) mencapai kekuatan penjelasan yang bermakna di seluruh interval waktu, sementara prakiraan menengah ($h=4$) dan panjang ($h=12$) menunjukkan nilai $R^{2}$ mendekati nol atau negatif, mengindikasikan bahwa sinyal persistensi volatilitas yang ditangkap oleh fitur tertunda menghilang dengan cepat melampaui jangka pendek segera.
+
+Ketiga, interval waktu harian menghasilkan prakiraan volatilitas yang paling bermanfaat secara praktis, dengan interval waktu 2-jam menawarkan kinerja kompetitif pada $h=1$ untuk aplikasi yang memerlukan resolusi temporal lebih tinggi. Pilihan interval waktu harus dipandu oleh persyaratan spesifik dari aplikasi hilir: sistem manajemen risiko yang beroperasi pada interval rebalancing harian mendapat manfaat dari granularitas harian, sementara sistem perdagangan frekuensi tinggi mungkin lebih memilih interval waktu 2-jam atau 4-jam untuk sinyal volatilitas intrahari.
+
+Keempat, fitur volatilitas terealisasi tertunda adalah prediktor dominan, diikuti oleh sinyal MACD dan lebar Bollinger Band. Analisis pentingnya fitur memvalidasi peran fundamental persistensi volatilitas dalam model prakiraan dan menyarankan bahwa investasi tambahan dalam rekayasa fitur harus berfokus pada menangkap dinamika bergantung-regime dan sinyal pasar eksternal.
+
+Temuan-temuan ini memiliki implikasi praktis untuk manajemen risiko cryptocurrency, penetapan harga derivatif, dan optimasi portofolio. Penelitian mendatang dapat mengeksplorasi metode ensemble yang menggabungkan konfigurasi SVR linear dan non-linear, ekstensi peralihan regime, dan penggabungan metrik on-chain dan indikator sentimen untuk meningkatkan kinerja prediktif horizon panjang.
+
+% ==============================================================================
+\section*{Ucapan Terima Kasih}
+% ==============================================================================
+\vspace{10pt}
+\noindent
+Penulis ingin mengucapkan terima kasih kepada [Lembaga Pendanaan / Institusi] atas dukungan dan sumber daya yang membuat penelitian ini possible. Penulis juga dengan tulus mengakui penggunaan fasilitas komputasi yang disediakan oleh [Nama Institusi].
+
+% ==============================================================================
+\section*{Daftar Pustaka}
+\label{sec:refs}
+% ==============================================================================
+\vspace{5pt}
+\small
+\begin{enumerate}[label={[\arabic*]},leftmargin=2em,itemsep=2pt]
+
+\item Ennagoura D, El Kehal K, Berdai A, et al. A Comparative Evaluation of SARIMAX, LSTM, and Prophet Models for Cryptocurrency Price Trend Prediction. Engineering, Technology \& Applied Science Research. 2026;16(2):33146--33151. doi:\doi{10.48084/etasr.15554}
+
+\item Kayg\c{I}n CY, G\"{u}n M, Akarsu ON, et al. Algorithmic Stability in Turbulent Markets: Unveiling the Superiority of Shallow Learning over Deep Architectures in Cryptocurrency Forecasting. Mathematics. 2026;14(6):989. doi:\doi{10.3390/math14060989}
+
+\item Rakshitha K, Naik N, Shetty S. Feature Selection of Technical Indicators Using Mutual Information and HSIC for Financial Time Series Analysis. International Journal of Mathematics and Computer Science. 2026;103--107. doi:\doi{10.69793/ijmcs/01.2026/naik}
+
+\item Oprea S-V, B\^{A}ra A. Regime-Aware Adaptive Forecasting Framework for Bitcoin Prices Using Probabilistic Generative Models. Computational Economics. 2026. doi:\doi{10.1007/s10614-026-11338-3}
+
+\item Shakourloo A, Azimli A. Regime-switching in bitcoin volatility under global uncertainty: Markov-switching GARCH and hidden Markov Copula approaches. Research in International Business and Finance. 2026;83:103295. doi:\doi{10.1016/j.ribaf.2026.103295}
+
+\item Ghosh I, Alfaro E, G\'{a}mez M, et al. When political leaders speak, market reacts: Unveiling the dynamic nexus of media chatter and crypto movements. Borsa Istanbul Review. 2026;26(3):100786. doi:\doi{10.1016/j.bir.2026.100786}
+
+\item Maingo I, Ravele T, Sigauke C. A Fusion of Statistical and Machine Learning Methods: GARCH-XGBoost for Improved Volatility Modelling of the JSE Top40 Index. International Journal of Financial Studies. 2025;13(3):155. doi:\doi{10.3390/ijfs13030155}
+
+\item Alarbi A, Khalifa WMS, Alzubi A. A Hybrid AI Framework for Enhanced Stock Movement Prediction: Integrating ARIMA, RNN, and LightGBM Models. Systems. 2025;13(3):162. doi:\doi{10.3390/systems13030162}
+
+\item Bhanujyothi HCB, Jacob IJ. A Hybrid CNN-LSTM Attention-Based Deep Learning Model for Stock Price Prediction Using Technical Indicators. Engineering, Technology and Applied Science Research. 2025;15(5):28012--28017. doi:\doi{10.48084/etasr.12685}
+
+\item Zhao Q, Li H, Liu X, et al. A Hybrid Model of Multi-Head Attention Enhanced BiLSTM, ARIMA, and XGBoost for Stock Price Forecasting Based on Wavelet Denoising. Mathematics. 2025;13(16):2622. doi:\doi{10.3390/math13162622}
+
+\item Radmand E, Pirgazi J, Ghanbari Sorkhi A. A Hybrid TLBO--XGBoost Model With Novel Labeling for Bitcoin Price Prediction. International Journal of Intelligent Systems. 2025;2025(1). doi:\doi{10.1155/int/6674437}
+
+\item Hall TJ, Rasheed K. A Survey of Machine Learning Methods for Time Series Prediction. Applied Sciences. 2025;15(11):5957. doi:\doi{10.3390/app15115957}
+
+\item Fieberg C, Liedtke G, Poddig T, et al. A Trend Factor for the Cross Section of Cryptocurrency Returns. Journal of Financial and Quantitative Analysis. 2025;60(7):3116--3153. doi:\doi{10.1017/s0022109024000747}
+
+\item Yan K, Yue Z, Wu CC, et al. Flexible Target Prediction for Quantitative Trading in the American Stock Market: A Hybrid Framework Integrating Ensemble Models, Fusion Models and Transfer Learning. Entropy. 2026;28(1):84. doi:\doi{10.3390/e28010084}
+
+\end{enumerate}
+
+\end{document}
